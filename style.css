@@ -675,3 +675,95 @@ section { position: relative; }
   .footer-top { flex-direction: column; }
   .reg-specs { grid-template-columns: 1fr; }
 }
+
+
+/* =================================================================
+   INTRO — the mark eats the wordmark, then the veil irises open
+   -----------------------------------------------------------------
+   Sequence: logo lands, VECTION slides in from the left and LABS from
+   the right, then each word is CLIPPED FROM ITS OUTER EDGE INWARD so
+   the erase travels toward the mark rather than away from it. The mark
+   then flies to the position of the real nav logo, which is measured at
+   run time rather than hardcoded, so it stays aligned at any width.
+   ================================================================= */
+.intro {
+  position: fixed; inset: 0; z-index: 999;
+  display: grid; place-items: center;
+  pointer-events: none;
+}
+.intro-veil {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  clip-path: circle(150% at 50% 50%);
+  transition: clip-path 0.85s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.intro.is-open .intro-veil { clip-path: circle(0% at 50% 50%); }
+
+.intro-stage {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(14px, 2.4vw, 30px);
+}
+.intro-mark {
+  display: block;
+  width: clamp(64px, 8vw, 96px); height: clamp(64px, 8vw, 96px);
+  opacity: 0; transform: scale(0.82);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  will-change: transform, opacity;
+}
+.intro-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.intro.is-mark  .intro-mark { opacity: 1; transform: scale(1); }
+/* the flight to the nav is a transform written by JS; a longer, softer curve */
+.intro.is-fly   .intro-mark { transition: transform 0.8s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.3s linear 0.55s; }
+
+.intro-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 5.2vw, 66px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  clip-path: inset(-20% 0 -20% 0);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.25, 1),
+              transform  0.55s cubic-bezier(0.7, 0, 0.25, 1);
+  will-change: clip-path, transform;
+}
+.intro-right { color: var(--accent); }
+.intro-word .ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.42em);
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+}
+.intro.is-type .intro-word .ch { opacity: 1; transform: none; }
+
+/* The erase. Growing the LEFT inset eats the left word from its far edge
+   inward; growing the RIGHT inset does the mirror for the right word. Both
+   therefore vanish in the direction of the mark. */
+.intro.is-eat .intro-left  { clip-path: inset(-20% 0 -20% 100%); transform: translateX(0.22em); }
+.intro.is-eat .intro-right { clip-path: inset(-20% 100% -20% 0); transform: translateX(-0.22em); }
+
+.intro-ring {
+  position: absolute; z-index: 1;
+  width: clamp(64px, 8vw, 96px); aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0; transform: scale(0.6);
+}
+.intro.is-pulse .intro-ring {
+  animation: intro-ring 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes intro-ring {
+  0%   { opacity: 0.85; transform: scale(0.6); }
+  100% { opacity: 0;    transform: scale(5.4); }
+}
+
+.intro.is-done { display: none; }
+body.intro-lock { overflow: hidden; }
+
+/* No intro at all when motion is unwelcome: the site is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  body.intro-lock { overflow: auto; }
+}

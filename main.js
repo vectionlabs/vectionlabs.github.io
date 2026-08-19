@@ -724,3 +724,90 @@ if (copyBtn) {
     } catch { copyBtn.textContent = "Select & copy"; }
   });
 }
+
+
+/* -----------------------------------------------------------------
+   INTRO
+   The mark absorbs the wordmark, then hands off to the real nav logo.
+   Three things this has to get right, none of them the animation:
+     - it must never trap the page. Every exit path clears the lock,
+       including the font timeout and the failure path.
+     - it must not replay on every reload within a session.
+     - the flight target is MEASURED, not hardcoded, so it lands on the
+       nav logo at any viewport width.
+   ----------------------------------------------------------------- */
+(function intro() {
+  const el = document.getElementById("intro");
+  if (!el) return;
+
+  const finish = () => {
+    el.classList.add("is-done");
+    document.body.classList.remove("intro-lock");
+  };
+
+  if (REDUCED || sessionStorage.getItem("vl-intro") === "seen") {
+    finish();
+    return;
+  }
+
+  const left  = document.getElementById("introLeft");
+  const right = document.getElementById("introRight");
+  const mark  = document.getElementById("introMark");
+  if (!left || !right || !mark) { finish(); return; }
+
+  // per-letter spans so the entrance can stagger
+  const letters = (node, word, base) => {
+    node.innerHTML = "";
+    [...word].forEach((c, i) => {
+      const s = document.createElement("span");
+      s.className = "ch";
+      s.textContent = c;
+      s.style.transitionDelay = (base + i * 0.025) + "s";
+      node.appendChild(s);
+    });
+  };
+  letters(left, "Vection", 0);
+  letters(right, "Labs", 0.075);
+
+  document.body.classList.add("intro-lock");
+
+  const at = (ms, fn) => setTimeout(fn, ms);
+  // Hard stop: whatever happens above, the page is usable by 4s.
+  const bail = at(4000, finish);
+
+  const run = () => {
+    at(60,   () => el.classList.add("is-mark"));
+    at(300,  () => el.classList.add("is-type"));
+    at(1150, () => { el.classList.add("is-eat"); el.classList.add("is-pulse"); });
+    at(1620, () => {
+      // measure where the real nav logo sits and fly there
+      const target = document.querySelector(".nav-logo .logo-img");
+      const a = mark.getBoundingClientRect();
+      if (target) {
+        const b = target.getBoundingClientRect();
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        el.classList.add("is-fly");
+        mark.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + (b.width / a.width) + ")";
+      } else {
+        el.classList.add("is-fly");
+        mark.style.transform = "scale(0.4)";
+      }
+      mark.style.opacity = "0";
+      el.classList.add("is-open");
+    });
+    at(2450, () => {
+      clearTimeout(bail);
+      finish();
+      sessionStorage.setItem("vl-intro", "seen");
+      window.dispatchEvent(new Event("scroll"));   // let the reveal system re-evaluate
+    });
+  };
+
+  // Starting before the display face loads makes the words reflow mid-animation.
+  if (document.fonts && document.fonts.ready) {
+    Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]).then(run);
+  } else {
+    run();
+  }
+})();

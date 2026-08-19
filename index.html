@@ -13,6 +13,17 @@
 </head>
 <body>
 
+<!-- ============================ INTRO ============================ -->
+<div class="intro" id="intro" role="presentation">
+  <div class="intro-veil" aria-hidden="true"></div>
+  <div class="intro-stage" aria-hidden="true">
+    <span class="intro-word intro-left"  id="introLeft"></span>
+    <span class="intro-mark" id="introMark"><img src="logo.png" alt=""></span>
+    <span class="intro-word intro-right" id="introRight"></span>
+  </div>
+  <span class="intro-ring" id="introRing" aria-hidden="true"></span>
+</div>
+
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"><span class="cur-c tl"></span><span class="cur-c tr"></span><span class="cur-c bl"></span><span class="cur-c br"></span><span class="cur-dot"></span></div>
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -381,7 +392,7 @@ out    = model.generate(**inputs, max_new_tokens=<span class="c-num">2048</span>
     </nav>
   </div>
   <div class="footer-bottom">
-    <p>Built with an unreasonable amount of free TPU time.</p>
+    <p>Independent research. Open weights, always.</p>
     <p>© 2026 Vection Labs · Weights under Apache-2.0</p>
   </div>
 </footer>
