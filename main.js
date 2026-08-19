@@ -617,14 +617,15 @@ document.querySelectorAll("[data-reveal], [data-creed]").forEach((el) => io.obse
 document.querySelectorAll(".line-mask").forEach((el) => io.observe(el));
 
 // counters
+const fmt = (n) => n.toLocaleString("en-US");
 function runCounter(el) {
   const target = parseFloat(el.dataset.count);
   const suffix = el.dataset.suffix || "";
-  if (REDUCED) { el.textContent = target + suffix; return; }
+  if (REDUCED) { el.textContent = fmt(target) + suffix; return; }
   const dur = 1600, t0 = performance.now();
   requestAnimationFrame(function tick(now) {
     const p = Math.min((now - t0) / dur, 1);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4))) + suffix;
+    el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 4)))) + suffix;
     if (p < 1) requestAnimationFrame(tick);
   });
 }
@@ -632,7 +633,13 @@ const ioCount = new IntersectionObserver((entries) => {
   for (const e of entries)
     if (e.isIntersecting) { runCounter(e.target); ioCount.unobserve(e.target); }
 }, { threshold: 0.6 });
-document.querySelectorAll("[data-count]").forEach((el) => ioCount.observe(el));
+// The real figure is in the HTML so crawlers and no-JS visitors read a number
+// rather than a zero. Blank it to 0 only here, where the animation is certain
+// to run, and never for reduced-motion where runCounter writes it straight back.
+document.querySelectorAll("[data-count]").forEach((el) => {
+  if (!REDUCED) el.textContent = "0" + (el.dataset.suffix || "");
+  ioCount.observe(el);
+});
 
 /* ---------------------------------------------------------------
    Registry accordion
@@ -809,5 +816,23 @@ if (copyBtn) {
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]).then(run);
   } else {
     run();
+  }
+})();
+
+
+/* ---------------------------------------------------------------
+   Marquee
+   The track scrolls to -50% and wraps, which needs the content twice.
+   Duplicating it in the HTML put the whole model list in the source
+   twice over; cloning it here keeps the markup saying each thing once.
+   --------------------------------------------------------------- */
+(function marquee() {
+  const track = document.getElementById("marqueeTrack");
+  if (!track) return;
+  const first = track.firstElementChild;
+  if (first && track.children.length === 1) {
+    const clone = first.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    track.appendChild(clone);
   }
 })();
