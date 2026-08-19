@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vection Labs — Open-Weight Models That Finish the Job</title>
+<meta name="description" content="Vection Labs builds open-weight AI models for real engineering work: the Salience family and Maestro. Reasoning, terminal agency, and vision — Apache-2.0.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="logo.png">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cur-c tl"></span><span class="cur-c tr"></span><span class="cur-c bl"></span><span class="cur-c br"></span><span class="cur-dot"></span></div>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav" id="nav">
+  <div class="nav-shell">
+    <a class="nav-logo" href="#top" aria-label="Vection Labs — Home">
+      <img class="logo-img" src="logo.png" alt="">
+      <span class="logo-word">Vection<em>Labs</em></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <span class="nav-pill" aria-hidden="true"></span>
+      <a href="#models" data-spy="models">Models</a>
+      <a href="#principles" data-spy="principles">Principles</a>
+      <a href="#start" data-spy="start">Quickstart</a>
+    </nav>
+
+    <a class="btn btn-ghost nav-cta" href="https://huggingface.co/vectionlabs" target="_blank" rel="noopener">
+      Hugging Face <span class="btn-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================ HERO ============================ -->
+<section class="hero" id="hero">
+  <canvas class="shader-canvas" id="shader-hero" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+
+  <div class="hero-inner" id="hero-inner">
+    <h1 class="hero-title">
+      <span class="line-mask"><span class="line" data-reveal-line style="--d:.1s">Models that</span></span>
+      <span class="line-mask"><span class="line" data-reveal-line style="--d:.22s"><em class="serif">finish</em> the job.</span></span>
+    </h1>
+    <p class="hero-sub" data-reveal style="--d:.4s">
+      An open-weight family for real engineering work — native reasoning, terminal
+      agency, and vision. Read the repo. Plan the commands. Land the patch.
+      Released under Apache-2.0, always.
+    </p>
+    <div class="hero-actions" data-reveal style="--d:.55s">
+      <a class="btn btn-solid magnetic" href="#models">Explore the Models</a>
+      <a class="btn btn-ghost magnetic" href="https://huggingface.co/vectionlabs" target="_blank" rel="noopener">Pull the Weights <span class="btn-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MARQUEE ============================ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Salience 1.5 Pro <i>◇</i> 35B-A3B MoE <i>◇</i> Salience 1.5 Flash <i>◇</i> 30B-A3B Multimodal <i>◇</i> Salience 27B Preview <i>◇</i> 27B Dense <i>◇</i> Salience 1.5 Nano <i>◇</i> 9B Dense <i>◇</i> Salience 1 <i>◇</i> Maestro 2 <i>◇</i> Apache-2.0 <i>◇</i> 262K Context <i>◇</i> </span>
+    <span>Salience 1.5 Pro <i>◇</i> 35B-A3B MoE <i>◇</i> Salience 1.5 Flash <i>◇</i> 30B-A3B Multimodal <i>◇</i> Salience 27B Preview <i>◇</i> 27B Dense <i>◇</i> Salience 1.5 Nano <i>◇</i> 9B Dense <i>◇</i> Salience 1 <i>◇</i> Maestro 2 <i>◇</i> Apache-2.0 <i>◇</i> 262K Context <i>◇</i> </span>
+  </div>
+</div>
+
+<!-- ============================ MANIFESTO ============================ -->
+<section class="manifesto" id="manifesto">
+  <div class="section-head" data-reveal>
+    <span class="section-num">01</span>
+    <span class="section-label">The Point</span>
+  </div>
+  <h2 class="manifesto-text">
+    <span class="line-mask"><span class="line" data-reveal-line>Most models <em class="serif">talk</em> about the work.</span></span>
+    <span class="line-mask"><span class="line" data-reveal-line style="--d:.12s">Ours <em class="serif accent">do</em> the work.</span></span>
+  </h2>
+  <p class="manifesto-sub" data-reveal style="--d:.3s">
+    Salience models are engineered for people who care less about chat pleasantries and
+    more about whether the model can <em>do the thing</em> — ship the function, find the
+    bug, call the right tool, land the pull request. Thinking is native, never performed.
+    Vision is first-class, never bolted on.
+  </p>
+</section>
+
+<!-- ============================ SIGNAL / STATS ============================ -->
+<section class="signal" id="signal">
+  <canvas class="shader-canvas" id="shader-signal" aria-hidden="true"></canvas>
+  <div class="signal-inner">
+    <div class="stats-grid">
+      <div class="stat" data-reveal>
+        <span class="stat-value"><span data-count="262" data-suffix="K">0</span></span>
+        <span class="stat-label">Tokens of Native Context</span>
+      </div>
+      <div class="stat" data-reveal style="--d:.1s">
+        <span class="stat-value"><span data-count="35" data-suffix="B">0</span></span>
+        <span class="stat-label">Parameters, Flagship Tier</span>
+      </div>
+      <div class="stat" data-reveal style="--d:.2s">
+        <span class="stat-value"><span data-count="6">0</span></span>
+        <span class="stat-label">Open Models Shipped</span>
+      </div>
+      <div class="stat" data-reveal style="--d:.3s">
+        <span class="stat-value"><span data-count="100" data-suffix="%">0</span></span>
+        <span class="stat-label">Apache-2.0 · No Gates</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ REGISTRY / MODELS ============================ -->
+<section class="models" id="models">
+  <div class="section-head" data-reveal>
+    <span class="section-num">02</span>
+    <span class="section-label">Model Registry</span>
+  </div>
+  <h2 class="section-title" data-reveal>
+    Six releases. <em class="serif accent">One obsession.</em>
+  </h2>
+
+  <div class="registry" id="registry">
+
+    <article class="reg" data-open="true" data-reveal>
+      <button class="reg-head" type="button" aria-expanded="true">
+        <span class="reg-idx">01</span>
+        <span class="reg-name">Salience <em>27B R5</em></span>
+        <span class="reg-meta"><span class="reg-arch">Dense &middot; 27B</span><span class="reg-flag">Flagship</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>Every parameter on, every token &mdash; and it stops thinking once it has the
+          answer. Most reasoning models spend the same tokens on <em>what does this flag do</em>
+          as on <em>why does this deadlock under load</em>. R5 reasons in proportion to
+          difficulty, and that is the default rather than a setting you have to find.</p>
+          <dl class="reg-specs">
+            <div><dt>Context</dt><dd>1,048,576</dd></div>
+            <div><dt>Activation</dt><dd>Fully Dense</dd></div>
+            <div><dt>Reasoning</dt><dd>Proportional</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Salience-27B-R5" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="reg" data-reveal style="--d:0.06s">
+      <button class="reg-head" type="button" aria-expanded="false">
+        <span class="reg-idx">02</span>
+        <span class="reg-name">Salience 1.5 <em>Pro</em></span>
+        <span class="reg-meta"><span class="reg-arch">MoE · 35B-A3B</span><span class="reg-flag">MoE Agent</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>The software-engineering agent. 256 experts, ~3B active per token — the decode
+          speed of a small model with the reach of a large one. Repo-scale edits, native
+          XML tool calls, hybrid attention for long horizons.</p>
+          <dl class="reg-specs">
+            <div><dt>Context</dt><dd>262,144</dd></div>
+            <div><dt>Modalities</dt><dd>Text · Image · Video</dd></div>
+            <div><dt>Thinking</dt><dd>Native</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Salience-1.5-Pro" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="reg" data-reveal style="--d:0.12s">
+      <button class="reg-head" type="button" aria-expanded="false">
+        <span class="reg-idx">03</span>
+        <span class="reg-name">Salience 1.5 <em>Flash</em></span>
+        <span class="reg-meta"><span class="reg-arch">MoE · 30B-A3B</span><span class="reg-flag">Fast</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>Fast multimodal for long-horizon work — image and video understanding at
+          sparse-expert speed, tuned for tasks that run for hours rather than seconds.</p>
+          <dl class="reg-specs">
+            <div><dt>Context</dt><dd>1,048,576</dd></div>
+            <div><dt>Modalities</dt><dd>Text · Image · Video</dd></div>
+            <div><dt>Strength</dt><dd>Long Horizon</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Salience-1.5-Flash" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="reg" data-reveal style="--d:0.18s">
+      <button class="reg-head" type="button" aria-expanded="false">
+        <span class="reg-idx">04</span>
+        <span class="reg-name">Salience 1.5 <em>Nano</em></span>
+        <span class="reg-meta"><span class="reg-arch">Dense · 9B</span><span class="reg-flag">Compact</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>The 9B that finishes the job. Agentic tool use and native thinking on a single
+          consumer GPU — the tier you actually run locally.</p>
+          <dl class="reg-specs">
+            <div><dt>Runs On</dt><dd>One GPU</dd></div>
+            <div><dt>Tools</dt><dd>Native XML</dd></div>
+            <div><dt>Thinking</dt><dd>Native</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Salience-1.5-Nano" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="reg" data-reveal style="--d:0.24s">
+      <button class="reg-head" type="button" aria-expanded="false">
+        <span class="reg-idx">05</span>
+        <span class="reg-name">Salience <em>1</em></span>
+        <span class="reg-meta"><span class="reg-arch">Dense · 9B</span><span class="reg-flag">Series 1</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>Where the family started. The original 9B — still open, still downloaded
+          hundreds of thousands of times, still doing the job it was built for.</p>
+          <dl class="reg-specs">
+            <div><dt>Series</dt><dd>First</dd></div>
+            <div><dt>Runs On</dt><dd>One GPU</dd></div>
+            <div><dt>Status</dt><dd>Open Forever</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Salience-1-9B" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="reg" data-reveal style="--d:0.30s">
+      <button class="reg-head" type="button" aria-expanded="false">
+        <span class="reg-idx">06</span>
+        <span class="reg-name"><em>Maestro</em> 2</span>
+        <span class="reg-meta"><span class="reg-arch">Dense · 9B</span><span class="reg-flag">Preview</span></span>
+        <span class="reg-mark" aria-hidden="true"></span>
+      </button>
+      <div class="reg-panel">
+        <div class="reg-panel-in">
+          <p>Thinking-native and frontend-obsessed — software engineering and interface work
+          in a 9B body. A gift to the community that got us here.</p>
+          <dl class="reg-specs">
+            <div><dt>Focus</dt><dd>Frontend · SWE</dd></div>
+            <div><dt>Thinking</dt><dd>Native</dd></div>
+            <div><dt>Runs On</dt><dd>One GPU</dd></div>
+            <div><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <a class="reg-link" href="https://huggingface.co/vectionlabs/Maestro-2-9B-Preview" target="_blank" rel="noopener">Open on Hugging Face <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============================ CREED / PRINCIPLES ============================ -->
+<section class="principles" id="principles">
+  <div class="section-head" data-reveal>
+    <span class="section-num">03</span>
+    <span class="section-label">How We Build</span>
+  </div>
+
+  <ol class="creed">
+    <li class="creed-item" data-creed>
+      <span class="creed-idx">01</span>
+      <h3>Open, <em class="serif">permanently</em></h3>
+      <p>Every release ships full weights under Apache-2.0. No gates, no waitlists,
+      no research-only licenses. If you can download it, you own your copy.</p>
+    </li>
+    <li class="creed-item" data-creed>
+      <span class="creed-idx">02</span>
+      <h3>Thinking is <em class="serif">native</em></h3>
+      <p>Our models reason inside <span class="tag">&lt;think&gt;</span> because they were
+      built to — never because a prompt begged them to. You budget the tokens;
+      they do the thinking.</p>
+    </li>
+    <li class="creed-item" data-creed>
+      <span class="creed-idx">03</span>
+      <h3>Agents, <em class="serif">not chatbots</em></h3>
+      <p>Well-formed tool calls, planned command sequences, step-by-step verification.
+      A Salience model checks each result before taking the next step — and recovers
+      from failure instead of repeating it.</p>
+    </li>
+    <li class="creed-item" data-creed>
+      <span class="creed-idx">04</span>
+      <h3>Vision is <em class="serif">first-class</em></h3>
+      <p>Screenshots, diagrams, whiteboard photos, video clips — engineering inputs,
+      not afterthoughts. Debug straight from a stack-trace screenshot, mid-task.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ============================ QUICKSTART ============================ -->
+<section class="start" id="start">
+  <div class="section-head" data-reveal>
+    <span class="section-num">04</span>
+    <span class="section-label">Quickstart</span>
+  </div>
+  <h2 class="section-title" data-reveal>
+    Three lines to <em class="serif accent">liftoff.</em>
+  </h2>
+  <p class="section-sub" data-reveal style="--d:.1s">
+    Every model is <span class="pill">🤗 transformers</span>-native. Pull, load, work.
+  </p>
+
+  <div class="terminal" data-reveal style="--d:.2s">
+    <div class="terminal-bar">
+      <span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>
+      <span class="terminal-title">quickstart.py</span>
+      <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+    </div>
+<pre class="terminal-body"><code id="code-sample"><span class="c-kw">from</span> transformers <span class="c-kw">import</span> AutoModelForImageTextToText, AutoProcessor
+
+repo  = <span class="c-str">"vectionlabs/Salience-1.5-Pro"</span>
+proc  = AutoProcessor.from_pretrained(repo)
+model = AutoModelForImageTextToText.from_pretrained(repo, dtype=<span class="c-str">"auto"</span>, device_map=<span class="c-str">"auto"</span>)
+
+messages = [{<span class="c-str">"role"</span>: <span class="c-str">"user"</span>, <span class="c-str">"content"</span>: <span class="c-str">"Find and fix the off-by-one error in this loop."</span>}]
+text   = proc.apply_chat_template(messages, tokenize=<span class="c-kw">False</span>, add_generation_prompt=<span class="c-kw">True</span>)
+inputs = proc(text=[text], return_tensors=<span class="c-str">"pt"</span>).to(model.device)
+out    = model.generate(**inputs, max_new_tokens=<span class="c-num">2048</span>)
+<span class="c-fn">print</span>(proc.batch_decode(out[:, inputs.input_ids.shape[<span class="c-num">1</span>]:], skip_special_tokens=<span class="c-kw">True</span>)[<span class="c-num">0</span>])</code></pre>
+  </div>
+</section>
+
+<!-- ============================ CTA ============================ -->
+<section class="cta" id="cta">
+  <canvas class="shader-canvas" id="shader-cta" aria-hidden="true"></canvas>
+  <div class="cta-veil" aria-hidden="true"></div>
+  <div class="cta-inner">
+    <h2 class="cta-title">
+      <span class="line-mask"><span class="line" data-reveal-line>Pull the</span></span>
+      <span class="line-mask"><span class="line" data-reveal-line style="--d:.12s"><em class="serif accent">weights.</em></span></span>
+    </h2>
+    <p class="cta-sub" data-reveal style="--d:.25s">Everything we make is on Hugging Face. Take it. Build with it.</p>
+    <a class="btn btn-solid btn-big magnetic" data-reveal style="--d:.35s" href="https://huggingface.co/vectionlabs" target="_blank" rel="noopener">
+      huggingface.co/vectionlabs <span class="btn-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="footer-top">
+    <a class="nav-logo" href="#top">
+      <img class="logo-img" src="logo.png" alt="">
+      <span class="logo-word">Vection<em>Labs</em></span>
+    </a>
+    <nav class="footer-cols" aria-label="Footer">
+      <div>
+        <h4>Salience</h4>
+        <a href="https://huggingface.co/vectionlabs/Salience-1.5-Pro" target="_blank" rel="noopener">1.5 Pro</a>
+        <a href="https://huggingface.co/vectionlabs/Salience-1.5-Flash" target="_blank" rel="noopener">1.5 Flash</a>
+        <a href="https://huggingface.co/vectionlabs/Salience-27B-R5" target="_blank" rel="noopener">27B R5</a>
+        <a href="https://huggingface.co/vectionlabs/Salience-1.5-Nano" target="_blank" rel="noopener">1.5 Nano</a>
+        <a href="https://huggingface.co/vectionlabs/Salience-1-9B" target="_blank" rel="noopener">Salience 1</a>
+      </div>
+      <div>
+        <h4>Maestro</h4>
+        <a href="https://huggingface.co/vectionlabs/Maestro-2-9B-Preview" target="_blank" rel="noopener">Maestro 2 Preview</a>
+        <a href="https://huggingface.co/vectionlabs/Maestro1-9B" target="_blank" rel="noopener">Maestro 1</a>
+      </div>
+      <div>
+        <h4>Lab</h4>
+        <a href="https://huggingface.co/vectionlabs" target="_blank" rel="noopener">Hugging Face ↗</a>
+        <a href="#principles">Principles</a>
+        <a href="#start">Quickstart</a>
+      </div>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <p>Built with an unreasonable amount of free TPU time.</p>
+    <p>© 2026 Vection Labs · Weights under Apache-2.0</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
