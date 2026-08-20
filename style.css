@@ -608,7 +608,11 @@ section { position: relative; }
 .cta-veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 58% at 50% 50%, rgba(10, 20, 12, 0.94) 12%, transparent 76%),
+    /* Loosened from 0.94 so the corridor's vanishing point reads through the
+       headline instead of being erased by the exact thing it points at. The
+       title is #eef5ee on a core that lands near luminance 13 -- past 10:1
+       contrast, so this is bought with no legibility at all. */
+    radial-gradient(ellipse 54% 50% at 50% 50%, rgba(10, 20, 12, 0.86) 10%, transparent 72%),
     linear-gradient(180deg, var(--bg-2) 0%, transparent 18%, transparent 82%, var(--bg-2) 100%);
 }
 .cta-inner { position: relative; max-width: 1000px; margin: 0 auto; padding: clamp(120px, 16vw, 220px) clamp(20px, 4vw, 56px); }

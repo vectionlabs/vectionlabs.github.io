@@ -11,7 +11,7 @@ const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
 /* ---------------------------------------------------------------
    Tiny WebGL helper
    --------------------------------------------------------------- */
-function makeGL(canvas) {
+function makeGL(canvas, dprMul) {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, powerPreference: "low-power" });
   if (!gl) return null;
 
@@ -48,8 +48,9 @@ function makeGL(canvas) {
     return p;
   }
   function resize() {
-    const w = Math.floor(canvas.clientWidth * DPR);
-    const h = Math.floor(canvas.clientHeight * DPR);
+    const d = DPR * (dprMul || 1);
+    const w = Math.floor(canvas.clientWidth * d);
+    const h = Math.floor(canvas.clientHeight * d);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w; canvas.height = h;
       gl.viewport(0, 0, w, h);
@@ -119,10 +120,10 @@ vec3 fbmd(vec2 p) {
   return vec3(v, d);
 }`;
 
-function fullscreenScene(canvasId, fsSrc) {
+function fullscreenScene(canvasId, fsSrc, dprMul) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
-  const ctx = makeGL(canvas);
+  const ctx = makeGL(canvas, dprMul);
   if (!ctx) { canvas.style.display = "none"; return; }
   const { gl, program, resize } = ctx;
   const prog = program(QUAD_VS, fsSrc);
@@ -382,170 +383,108 @@ void main() {
 })();
 
 /* ---------------------------------------------------------------
-   Shader 3 — CTA: "Drift"
-   Particles advected through a noise flow field, each drawn as a
-   fading trail. The whole path is integrated inside the vertex
-   shader, so there is no simulation state to keep.
+   Shader 3 — CTA: "Manifold"
+   A gyroid lattice, raymarched, with the camera flying through it.
+   The other two scenes on this page are flat fields; this one has
+   depth, so the closing section reads as somewhere you go rather
+   than something you look at.
+
+   The surface is never shaded. Each step adds glow inversely
+   proportional to its distance from the surface, so thin sheets
+   bloom into volume and the whole thing behaves like a nebula
+   instead of a solid. That is cheaper than lighting a hit AND it
+   is what makes it feel immersive rather than architectural.
    --------------------------------------------------------------- */
-(function flowScene() {
-  const canvas = document.getElementById("shader-cta");
-  if (!canvas) return;
-  const ctx = makeGL(canvas);
-  if (!ctx) { canvas.style.display = "none"; return; }
-  const { gl, program, resize } = ctx;
-
-  const TRAIL = 12;    // segments per particle
-  const LIFE = 26.0;   // lifetime, in integration steps
-  const COUNT = 440;
-
-  const VS = `
-attribute vec2 a_seed;
-attribute float a_k;
+fullscreenScene("shader-cta", `
+precision highp float;
 uniform float u_time;
-uniform vec2 u_res;
-uniform vec2 u_mouse;
-varying float v_a;
-varying float v_head;
+uniform vec2  u_res;
+uniform vec2  u_mouse;
 
-float hash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-float noise(vec2 x) {
-  vec2 i = floor(x), f = fract(x);
-  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+// A gyroid: the zero-set of this is a triply-periodic minimal surface.
+// abs() folds it into a thin shell rather than a solid, which is what the
+// glow accumulation below wants. The /s keeps it a usable distance bound
+// after scaling -- without it the marcher oversteps and the lattice tears.
+float gyroid(vec3 p, float s) {
+  p *= s;
+  return abs(dot(sin(p), cos(p.zxy))) / s - 0.022;
 }
 
-vec2 flowAt(vec2 p, float t, vec2 m) {
-  float ang = noise(p * 0.75 + vec2(t * 0.035, 0.0)) * 6.28318;
-  vec2 v = vec2(cos(ang), sin(ang));
-  vec2 toM = p - m;
-  float dM = length(toM);
-  v += (toM / max(dM, 1e-3)) * 0.35 * exp(-dM * 1.6);   // pointer pushes the field
-  return v;
+float map(vec3 p) {
+  // Slow twist around the travel axis. Without it the lattice is obviously
+  // periodic and the eye locks onto the repeat within a second or two.
+  float a = p.z * 0.07 + u_time * 0.04;
+  float c = cos(a), s = sin(a);
+  p.xy = mat2(c, -s, s, c) * p.xy;
+
+  float d = gyroid(p, 1.0);
+  // A second, finer gyroid subtracted from the first: detail that does not
+  // repeat on the same period, so the structure stays legible up close.
+  d = mix(d, gyroid(p + 1.7, 2.6), 0.32);
+  // Breathing, tied to travel so it reads as passing through zones rather
+  // than as the whole world pulsing.
+  d -= 0.028 * sin(p.z * 0.35 - u_time * 0.5);
+  return d;
 }
 
 void main() {
-  float aspect = u_res.x / max(u_res.y, 1.0);
-  float seedHash = hash(a_seed * 31.7 + 5.3);
-  float age = mod(u_time * 5.5 + seedHash * ${LIFE.toFixed(1)}, ${LIFE.toFixed(1)});
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
 
-  // steps this vertex is behind the head. Negative means the tail is not
-  // that long yet — CLAMP it rather than pushing the vertex outside clip
-  // space: a discarded endpoint whose partner is on screen still gets
-  // clipped-and-drawn, which paints a hard straight streak to the edge.
-  float raw = age - a_k;
-  float n = max(raw, 0.0);
+  // Camera flies forward; a slow drift keeps it off the lattice axis so the
+  // corridor never resolves into a straight tube.
+  float t = u_time * 0.42;
+  vec3 ro = vec3(sin(t * 0.31) * 0.9, cos(t * 0.24) * 0.7, t);
 
-  vec2 p = vec2((a_seed.x * 2.0 - 1.0) * aspect, a_seed.y * 2.0 - 1.0);
-  vec2 m = vec2((u_mouse.x * 2.0 - 1.0) * aspect, u_mouse.y * 2.0 - 1.0);
+  // Mouse parallax, heavily damped. Enough to feel responsive, not enough to
+  // let anyone point the camera into a wall.
+  vec2 look = (u_mouse - 0.5) * 0.28;
+  vec3 fw = normalize(vec3(look.x, look.y, 1.0));
+  vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), fw));
+  vec3 up = cross(fw, rt);
+  vec3 rd = normalize(uv.x * rt + uv.y * up + 1.35 * fw);
 
-  // integrate the whole steps...
-  float whole = floor(n);
-  for (int k = 0; k < 26; k++) {
-    if (float(k) >= whole) break;
-    p += flowAt(p, u_time, m) * 0.028;
-  }
-  // ...then the partial one. Without this the step count is an integer that
-  // ticks over ~5 times a second, so every particle teleports a full step at
-  // a time instead of drifting — it reads as stutter, not slowness.
-  p += flowAt(p, u_time, m) * 0.028 * (n - whole);
+  vec3 col = vec3(0.0);
+  float dist = 0.0;
 
-  gl_Position = vec4(p.x / aspect, p.y, 0.0, 1.0);
+  const int STEPS = 56;
+  for (int i = 0; i < STEPS; i++) {
+    vec3 p = ro + rd * dist;
+    float d = map(p);
 
-  float birth = smoothstep(0.0, 3.0, raw);   // 0 for unborn tail vertices
-  float death = 1.0 - smoothstep(${(LIFE - 6.0).toFixed(1)}, ${LIFE.toFixed(1)}, age);
-  float along = 1.0 - a_k / ${TRAIL.toFixed(1)};
-  v_a = birth * death * along * along;
-  v_head = along;
-}`;
+    // The glow term. abs(d) means both sides of the shell contribute, so
+    // sheets read as translucent rather than as facing surfaces.
+    float glow = 0.0075 / (abs(d) + 0.014);
 
-  const FS = `
-precision mediump float;
-varying float v_a;
-varying float v_head;
-void main() {
-  vec3 green = vec3(0.137, 0.804, 0.416);
-  vec3 mint  = vec3(0.800, 0.985, 0.880);
-  vec3 col = mix(green, mint, pow(v_head, 3.0));
-  gl_FragColor = vec4(col, v_a * 0.5);
-}`;
+    // Depth palette: deep green far away, warming to mint at the core, so
+    // distance is legible without any fog trickery.
+    vec3 tint = mix(vec3(0.09, 0.64, 0.36),
+                    vec3(0.72, 0.96, 0.82),
+                    clamp(glow * 1.6, 0.0, 1.0));
 
-  const prog = program(VS, FS);
-  if (!prog) return;
+    col += tint * glow * exp(-dist * 0.155);
 
-  // one LINES pair per trail segment
-  const verts = COUNT * TRAIL * 2;
-  const seeds = new Float32Array(verts * 2);
-  const ks = new Float32Array(verts);
-  let v = 0;
-  for (let i = 0; i < COUNT; i++) {
-    const sx = (i * 0.7548776662) % 1;              // low-discrepancy scatter
-    const sy = (i * 0.5698402909) % 1;
-    for (let s = 0; s < TRAIL; s++) {
-      for (const kk of [s, s + 1]) {
-        seeds[v * 2] = sx; seeds[v * 2 + 1] = sy;
-        ks[v] = kk; v++;
-      }
-    }
+    // March by the distance bound, floored so a near-zero d cannot stall the
+    // loop against the surface -- that is what produces the bright crawling
+    // speckle you see in bad gyroid shaders.
+    dist += max(abs(d) * 0.78, 0.022);
+    if (dist > 22.0) break;
   }
 
-  const bSeed = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bSeed);
-  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
-  const lSeed = gl.getAttribLocation(prog, "a_seed");
-  gl.enableVertexAttribArray(lSeed);
-  gl.vertexAttribPointer(lSeed, 2, gl.FLOAT, false, 0, 0);
+  col *= 0.62;
+  // Vignette, then a gentle filmic curve. Straight clamping blows the core to
+  // flat white and loses every bit of structure inside the brightest sheets.
+  col *= 1.0 - 0.55 * dot(uv, uv);
+  col = col / (1.0 + col);
+  col = pow(max(col, 0.0), vec3(0.85));
 
-  const bK = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bK);
-  gl.bufferData(gl.ARRAY_BUFFER, ks, gl.STATIC_DRAW);
-  const lK = gl.getAttribLocation(prog, "a_k");
-  gl.enableVertexAttribArray(lK);
-  gl.vertexAttribPointer(lK, 1, gl.FLOAT, false, 0, 0);
+  // Ordered dither. These gradients are extremely smooth and 8-bit output
+  // bands them visibly against a dark page.
+  float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  col += (dth - 0.5) / 255.0;
 
-  gl.useProgram(prog);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-
-  const u_time = gl.getUniformLocation(prog, "u_time");
-  const u_res = gl.getUniformLocation(prog, "u_res");
-  const u_mouse = gl.getUniformLocation(prog, "u_mouse");
-
-  let visible = false, raf = 0;
-  const t0 = performance.now();
-  const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-
-  canvas.parentElement.addEventListener("pointermove", (e) => {
-    const r = canvas.getBoundingClientRect();
-    mouse.tx = (e.clientX - r.left) / r.width;
-    mouse.ty = 1 - (e.clientY - r.top) / r.height;
-  }, { passive: true });
-
-  function frame() {
-    resize();
-    mouse.x += (mouse.tx - mouse.x) * 0.05;
-    mouse.y += (mouse.ty - mouse.y) * 0.05;
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(u_time, (performance.now() - t0) / 1000);
-    gl.uniform2f(u_res, canvas.width, canvas.height);
-    gl.uniform2f(u_mouse, mouse.x, mouse.y);
-    gl.drawArrays(gl.LINES, 0, verts);
-    if (visible && !REDUCED) raf = requestAnimationFrame(frame);
-  }
-
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    cancelAnimationFrame(raf);
-    if (visible) raf = requestAnimationFrame(frame);
-  }, { rootMargin: "80px" }).observe(canvas);
-
-  frame();
-})();
+  gl_FragColor = vec4(col, 1.0);
+}
+`, 0.62);
 
 /* ---------------------------------------------------------------
    Nav — capsule contraction + sliding active pill (scroll-spy)
