@@ -170,6 +170,16 @@ section { position: relative; }
 }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 .btn-big { font-size: 17px; padding: 18px 34px; }
+/* U+2197 has both a text and an emoji presentation. Bricolage and Fraunces
+   contain neither, so font fallback reaches the system colour-emoji font --
+   Apple Color Emoji, Noto Color Emoji -- and phones render a blue-and-white
+   emoji arrow instead of a glyph in the brand colour. The markup pins it with
+   U+FE0E after each arrow; this is the declarative half of the same fix, for
+   engines that support it. Both are needed: FE0E has the coverage, this has
+   the clarity. */
+.btn-arrow, .reg-link span, .footer a, .nav-cta {
+  font-variant-emoji: text;
+}
 .btn-arrow { transition: transform 0.3s var(--ease-out); display: inline-block; }
 .btn:hover .btn-arrow { transform: translate(3px, -3px); }
 
